@@ -1,0 +1,12 @@
+# 줄바꿈은 LF로 고정 (Windows 자동 변환 설정과 무관하게)
+* text=auto eol=lf
+
+# Windows 전용 스크립트는 CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 바이너리
+*.jar binary
+*.png binary
+*.ogg binary
+*.mp3 binary
