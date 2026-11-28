@@ -1,0 +1,28 @@
+# Gradle / 빌드
+.gradle/
+build/
+out/
+
+# 개발 실행 데이터
+run/
+logs/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# 개인 설정
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+
+# OS
+Thumbs.db
+.DS_Store
+
+# 로컬 메모·임시 파일
+*.local.*
+*.log
+*.tmp
+*.bak

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "lavaplayer_natives",
+  "version": "${version}",
+  "name": "lavaplayer-natives (trimmed)",
+  "description": "lavaplayer native codecs. Trimmed to win-x86-64, darwin, linux-x86-64, linux-aarch64 for ZoneMusic.",
+  "license": "Apache-2.0",
+  "environment": "*"
+}

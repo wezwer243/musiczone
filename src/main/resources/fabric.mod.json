@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "musiczone",
+  "version": "${version}",
+  "name": "ZoneMusic",
+  "description": "Client-side mod that plays your chosen music when you enter coordinate-defined zones. Local files, HTTPS links and YouTube. No server install needed; only you hear it. English and Korean.",
+  "authors": ["Lv55"],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-datagen": [
+      "com.gradientnick.musiczone.client.MusiczoneDataGenerator"
+    ],
+    "client": [
+      "com.gradientnick.musiczone.client.ZoneMusicClient"
+    ],
+    "modmenu": [
+      "com.gradientnick.musiczone.client.gui.ModMenuIntegration"
+    ],
+    "main": [
+      "com.gradientnick.musiczone.Musiczone"
+    ]
+  },
+  "mixins": [
+    "musiczone.mixins.json",
+    {
+      "config": "musiczone.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.9",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21"
+  },
+  "suggests": {
+    "modmenu": "*"
+  },
+  "jars": [
+    { "file": "META-INF/jars/lavaplayer-natives-trimmed-${lavaplayer_version}.jar" }
+  ]
+}

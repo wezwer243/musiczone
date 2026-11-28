@@ -1,0 +1,7 @@
+{
+  "zone_music": {
+    "sounds": [
+      { "name": "fabric-sound-api-v1:empty", "stream": true }
+    ]
+  }
+}
