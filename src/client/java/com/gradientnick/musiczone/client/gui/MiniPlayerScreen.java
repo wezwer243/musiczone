@@ -51,6 +51,9 @@ public final class MiniPlayerScreen extends Screen {
             py = MARGIN + (effects ? 50 : 0);
         } else {
             py = height - H - MARGIN;
+            // 가운데 핫바(폭 182)와 가로로 겹치면 핫바·체력줄(약 40) 위로
+            boolean overHotbar = right ? px < width / 2 + 91 : px + W > width / 2 - 91;
+            if (overHotbar) py -= 40;
         }
         MusicController music = mod.music();
         builtPaused = music.isPaused();

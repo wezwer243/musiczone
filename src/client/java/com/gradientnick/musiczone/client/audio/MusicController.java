@@ -134,8 +134,7 @@ public final class MusicController implements ZoneTracker.Listener {
         }
 
         String resumeKey() {
-            // 기본 음악은 월드마다 이름이 같으므로 월드도 붙인다
-            return zone.pack().name + "/" + zone.zone().name + "@" + zone.zone().world + ":" + zone.zone().seed + "|" + source;
+            return MusicController.resumeKey(zone, source);
         }
 
         void release() {
@@ -441,8 +440,30 @@ public final class MusicController implements ZoneTracker.Listener {
         retryDelayTicks = 0;
         List<String> tracks = zone.zone().tracks;
         if (tracks.isEmpty()) return;
-        int start = Zone.MODE_SHUFFLE.equals(zone.zone().mode) ? random.nextInt(tracks.size()) : 0;
+        int start = resumeIndex(zone);
+        if (start < 0) start = Zone.MODE_SHUFFLE.equals(zone.zone().mode) ? random.nextInt(tracks.size()) : 0;
         load(zone, start);
+    }
+
+    private static String resumeKey(ZoneTracker.Match zone, String source) {
+        // 기본 음악은 월드마다 이름이 같으므로 월드도 붙인다
+        return zone.pack().name + "/" + zone.zone().name + "@" + zone.zone().world + ":" + zone.zone().seed + "|" + source;
+    }
+
+    /** 이 구역에서 마지막으로 위치를 기억해 둔 곡의 번호. 없으면 -1 (그 곡부터 이어서 시작한다). */
+    private int resumeIndex(ZoneTracker.Match zone) {
+        if (!settings.resumePlayback) return -1;
+        List<String> tracks = zone.zone().tracks;
+        long now = System.currentTimeMillis();
+        int best = -1;
+        long bestAt = Long.MIN_VALUE;
+        for (int i = 0; i < tracks.size(); i++) {
+            ResumePoint p = resumePositions.get(resumeKey(zone, tracks.get(i)));
+            if (p == null || now - p.savedAt > RESUME_TTL_MS || p.savedAt <= bestAt) continue;
+            best = i;
+            bestAt = p.savedAt;
+        }
+        return best;
     }
 
     /** 현재 곡을 페이드아웃시켜 정리 목록으로 옮긴다. 나중에 같은 구역에 돌아오면 이어 재생하도록 위치를 기억한다. */

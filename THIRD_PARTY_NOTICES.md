@@ -6,7 +6,7 @@ ZoneMusic itself does not include any music files or user-made zone packs.
 | Component | Version | License | Source |
 |---|---|---|---|
 | lavaplayer (`dev.arbjerg:lavaplayer`, `lava-common`) | 2.2.7 | Apache License 2.0 | https://github.com/lavalink-devs/lavaplayer |
-| lavaplayer-natives (`dev.arbjerg:lavaplayer-natives`, trimmed to win-x86-64 / darwin / linux-x86-64 / linux-aarch64) | 2.2.7 | Apache License 2.0; bundled native codecs: mpg123 (LGPL-2.1), Opus (BSD-3-Clause), Vorbis (BSD-3-Clause), libsamplerate (BSD-2-Clause) | https://github.com/lavalink-devs/lavaplayer |
+| lavaplayer-natives (`dev.arbjerg:lavaplayer-natives`, trimmed to win-x86-64 / darwin / linux-x86-64 / linux-aarch64) | 2.2.7 | Apache License 2.0; bundled native codecs: mpg123 (LGPL-2.1), Opus (BSD-3-Clause), Vorbis (BSD-3-Clause), libsamplerate (BSD-2-Clause), Fraunhofer FDK AAC (FDK AAC License) | https://github.com/lavalink-devs/lavaplayer |
 | youtube-source (`dev.lavalink.youtube:v2`, `common`) | f45bbb7a-SNAPSHOT (2026-08-19) | Apache License 2.0 | https://github.com/lavalink-devs/youtube-source |
 | Rhino (`org.mozilla:rhino`, `rhino-engine`) | 1.7.15 | Mozilla Public License 2.0 | https://github.com/mozilla/rhino |
 | jsoup | 1.16.1 | MIT License | https://jsoup.org |
@@ -46,6 +46,12 @@ native library (`libmpg123-0.dll` / linked into `libconnector`). Source: https:/
 ### BSD licenses (Opus, Vorbis, libsamplerate, inside lavaplayer-natives)
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the conditions of the respective
 BSD licenses are met. See https://opus-codec.org/license/, https://xiph.org/vorbis/, https://github.com/libsndfile/libsamplerate.
+
+### Fraunhofer FDK AAC Codec Library (AAC decoder, inside lavaplayer-natives)
+The AAC decoder in lavaplayer-natives is based on the Fraunhofer FDK AAC Codec Library for Android,
+© Fraunhofer-Gesellschaft zur Förderung der angewandten Forschung e.V. It is distributed under the
+"Software License for The Fraunhofer FDK AAC Codec Library for Android" (https://github.com/mstorsjo/fdk-aac/blob/master/NOTICE).
+That license grants no patent rights; users may need patent licenses for AAC in some jurisdictions.
 
 ## YouTube
 YouTube playback is provided by youtube-source, which accesses YouTube's public web endpoints. ZoneMusic does not use OAuth, poToken, or any

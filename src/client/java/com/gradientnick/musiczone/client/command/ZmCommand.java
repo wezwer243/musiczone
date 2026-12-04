@@ -180,7 +180,7 @@ public final class ZmCommand {
                                 .executes(ctx -> packTarget(ctx, mod, true))))
                         .then(literal("world").then(argument("value", StringArgumentType.greedyString())
                                 .executes(ctx -> packTarget(ctx, mod, false))))
-                        .then(literal("seed").then(argument("value", StringArgumentType.word())
+                        .then(literal("seed").then(argument("value", StringArgumentType.greedyString())
                                 .executes(ctx -> packSeed(ctx, mod)))))
 
                 .then(literal("set")
@@ -748,9 +748,11 @@ public final class ZmCommand {
     private static Zone zoneAtPlayer(CommandContext<FabricClientCommandSource> ctx, ZoneMusicClient mod, ZonePack pack) {
         if (ctx.getSource().getPlayer() == null) return null;
         BlockPos pos = ctx.getSource().getPlayer().getBlockPos();
+        WorldContext wc = mod.tracker().context();
         Zone best = null;
         long bestVolume = Long.MAX_VALUE;
         for (Zone z : pack.zones) {
+            if (wc != null && !z.appliesIn(wc)) continue;
             if (!z.contains(pos.getX(), pos.getY(), pos.getZ())) continue;
             long vol = z.blockCount();
             if (best == null || z.priority > best.priority || (z.priority == best.priority && vol < bestVolume)) {

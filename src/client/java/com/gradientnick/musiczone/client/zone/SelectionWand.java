@@ -18,7 +18,6 @@ public final class SelectionWand {
     public static final Item WAND_ITEM = Items.STICK;
 
     private final ZoneMusicClient mod;
-    private BlockPos lastAttack;
 
     public SelectionWand(ZoneMusicClient mod) {
         this.mod = mod;
@@ -28,9 +27,9 @@ public final class SelectionWand {
         AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> {
             if (!isWanding(player.getMainHandStack().getItem(), hand)) return ActionResult.PASS;
             // 왼쪽 클릭은 누르고 있는 동안 매 틱 들어오므로 같은 블록이면 한 번만
-            if (!pos.equals(lastAttack)) {
-                lastAttack = pos.toImmutable();
-                mod.pos1 = lastAttack;
+            // (명령어·GUI 로 pos1 을 바꾼 뒤에도 다시 찍을 수 있게 지금 pos1 과 비교)
+            if (!pos.equals(mod.pos1)) {
+                mod.pos1 = pos.toImmutable();
                 announce(1, pos);
             }
             return ActionResult.FAIL;

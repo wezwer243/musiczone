@@ -58,6 +58,10 @@ public final class PackCodec {
             throw new InvalidPackException(List.of(Lang.t("pack.err.json", e.getMessage())));
         }
         if (pack == null) throw new InvalidPackException(List.of(Lang.t("pack.err.empty")));
+        // 1(옛 형식)·2 만 받는다. normalize 가 1 이하를 2 로 올리므로 그 전에 검사
+        if (pack.formatVersion < 1 || pack.formatVersion > ZonePack.CURRENT_FORMAT) {
+            throw new InvalidPackException(List.of(Lang.t("pack.err.format", pack.formatVersion)));
+        }
         pack.normalize();
         List<String> problems = validate(pack);
         if (!problems.isEmpty()) throw new InvalidPackException(problems);
@@ -81,8 +85,13 @@ public final class PackCodec {
                 if (problem != null) problems.add(Lang.t("pack.err.default_prefix", problem));
             }
         }
+        java.util.Set<String> seen = new java.util.HashSet<>();
         for (Zone zone : pack.zones) {
             String prefix = Lang.t("pack.err.zone_prefix", zone.name) + " ";
+            // 명령어는 이름(대소문자 무시)으로 구역을 찾으므로 겹치면 뒤쪽 구역을 다룰 수 없다
+            if (!zone.name.isBlank() && !seen.add(zone.name.toLowerCase(java.util.Locale.ROOT))) {
+                problems.add(prefix + Lang.t("pack.err.zone_duplicate"));
+            }
             if (zone.name.isBlank()) problems.add(Lang.t("pack.err.zone_unnamed"));
             if (zone.name.length() > MAX_NAME_LENGTH) problems.add(prefix + Lang.t("pack.err.name_long_short"));
             if (zone.tracks.size() > MAX_TRACKS_PER_ZONE) problems.add(prefix + Lang.t("pack.err.too_many_tracks"));

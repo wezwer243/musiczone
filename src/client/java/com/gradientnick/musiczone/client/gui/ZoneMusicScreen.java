@@ -475,7 +475,8 @@ public final class ZoneMusicScreen extends Screen {
         zoneWarnText = null;
         if (p != null && wc != null && packState(p) != PackState.HERE) {
             ZonePack here = mod.packFor(wc);
-            zoneWarnText = "⚠ " + Lang.t(p.enabled ? "gui.warn.other_server" : "gui.warn.disabled");
+            zoneWarnText = "⚠ " + Lang.t(!p.enabled ? "gui.warn.disabled"
+                    : packState(p) == PackState.SEED_DIFFERS ? "gui.warn.seed" : "gui.warn.other_server");
             String fixLabel = Lang.t(here != null && here != p ? "gui.warn.switch" : "gui.warn.new_pack");
             int bw = btnW(fixLabel, 40);
             FlatButton fix = here != null && here != p
