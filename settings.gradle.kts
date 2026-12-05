@@ -17,7 +17,7 @@ plugins {
 stonecutter {
     create(rootProject) {
         // 노드 = 빌드 기준 버전. 각 jar 가 받는 범위는 stonecutter.properties.toml 의 mod.mc_compat
-        versions("1.21.4")
+        versions("1.21.1", "1.21.3", "1.21.4", "1.21.5", "1.21.8", "1.21.10", "1.21.11")
         // 저장소에 커밋하는 소스의 기준 버전
         vcsVersion = "1.21.4"
     }

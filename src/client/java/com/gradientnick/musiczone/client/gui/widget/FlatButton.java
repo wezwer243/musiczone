@@ -5,11 +5,12 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.tooltip.Tooltip;
-import net.minecraft.client.gui.widget.PressableWidget;
+import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 
 /** 평평한 버튼. 텍스처 없이 색 사각형으로 그린다. */
-public class FlatButton extends PressableWidget {
+public class FlatButton extends ClickableWidget {
     public enum Style { NORMAL, PRIMARY, DANGER, GHOST, TAB, TAB_ACTIVE }
 
     private final Runnable onPress;
@@ -39,9 +40,39 @@ public class FlatButton extends PressableWidget {
         this.style = style;
     }
 
-    @Override
-    public void onPress() {
+    private void press() {
         onPress.run();
+    }
+
+    // 누르기: 클릭과 Enter·Space. PressableWidget 은 1.21.11 에서 renderWidget 이 final 이 돼 못 쓴다.
+    //? if >=1.21.9 {
+    /*@Override
+    public void onClick(net.minecraft.client.gui.Click click, boolean doubled) {
+        press();
+    }
+
+    @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyInput input) {
+        return pressByKey(input.key());
+    }
+    *///?} else {
+    @Override
+    public void onClick(double mouseX, double mouseY) {
+        press();
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        return pressByKey(keyCode);
+    }
+    //?}
+
+    private boolean pressByKey(int keyCode) {
+        if (!active || !visible) return false;
+        if (keyCode != GLFW.GLFW_KEY_ENTER && keyCode != GLFW.GLFW_KEY_KP_ENTER && keyCode != GLFW.GLFW_KEY_SPACE) return false;
+        playDownSound(MinecraftClient.getInstance().getSoundManager());
+        press();
+        return true;
     }
 
     @Override

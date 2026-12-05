@@ -111,8 +111,49 @@ public final class FlatList<T> extends ClickableWidget {
         onSelect.accept(index);
     }
 
+    //? if >=1.21.9 {
+    /*@Override
+    public void onClick(net.minecraft.client.gui.Click click, boolean doubled) {
+        pressAt(click.x(), click.y());
+    }
+
+    @Override
+    protected void onDrag(net.minecraft.client.gui.Click click, double deltaX, double deltaY) {
+        if (draggingBar) scrollToMouse(click.y());
+    }
+
+    @Override
+    public void onRelease(net.minecraft.client.gui.Click click) {
+        draggingBar = false;
+    }
+
+    @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyInput input) {
+        return keyDown(input.key());
+    }
+    *///?} else {
     @Override
     public void onClick(double mouseX, double mouseY) {
+        pressAt(mouseX, mouseY);
+    }
+
+    @Override
+    protected void onDrag(double mouseX, double mouseY, double deltaX, double deltaY) {
+        if (draggingBar) scrollToMouse(mouseY);
+    }
+
+    @Override
+    public void onRelease(double mouseX, double mouseY) {
+        draggingBar = false;
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        return keyDown(keyCode);
+    }
+    //?}
+
+    private void pressAt(double mouseX, double mouseY) {
         // 막대는 4px 이지만 잡기 쉽게 오른쪽 10px 를 잡는 영역으로
         if (hasScrollbar() && mouseX >= getX() + getWidth() - SCROLLBAR_GRAB_W) {
             draggingBar = true;
@@ -124,16 +165,6 @@ public final class FlatList<T> extends ClickableWidget {
             return;
         }
         select(indexAt(mouseY));
-    }
-
-    @Override
-    protected void onDrag(double mouseX, double mouseY, double deltaX, double deltaY) {
-        if (draggingBar) scrollToMouse(mouseY);
-    }
-
-    @Override
-    public void onRelease(double mouseX, double mouseY) {
-        draggingBar = false;
     }
 
     /** 끌기 시작할 때 손잡이 위쪽 끝에서 마우스까지 거리. */
@@ -163,8 +194,7 @@ public final class FlatList<T> extends ClickableWidget {
         return true;
     }
 
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    private boolean keyDown(int keyCode) {
         if (items.isEmpty()) return false;
         if (keyCode == GLFW.GLFW_KEY_UP) {
             select(selected <= 0 ? 0 : selected - 1);

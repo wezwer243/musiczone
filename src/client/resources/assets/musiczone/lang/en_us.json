@@ -1,5 +1,6 @@
 {
   "key.categories.musiczone": "ZoneMusic",
+  "key.category.musiczone.main": "ZoneMusic",
   "key.musiczone.open": "Open ZoneMusic screen",
   "key.musiczone.mini": "Toggle mini player",
   "musiczone.common.on": "On",

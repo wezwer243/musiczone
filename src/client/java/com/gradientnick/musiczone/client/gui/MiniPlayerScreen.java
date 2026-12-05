@@ -173,41 +173,48 @@ public final class MiniPlayerScreen extends Screen {
         return (float) Math.max(0, Math.min(1, (mx - barX) / (double) barW));
     }
 
+    // 입력 메서드는 1.21.9 에서 인자가 Click·KeyInput 으로 바뀌었다. 본문은 아래 공용 메서드에.
+    //? if >=1.21.9 {
+    /*@Override
+    public boolean mouseDragged(net.minecraft.client.gui.Click click, double deltaX, double deltaY) {
+        return dragTo(click.x()) || super.mouseDragged(click, deltaX, deltaY);
+    }
+
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (dragging) {
-            dragFrac = fracAt(mouseX);
+    public boolean mouseReleased(net.minecraft.client.gui.Click click) {
+        return releaseSeek(click.button()) || super.mouseReleased(click);
+    }
+
+    @Override
+    public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled) {
+        return pressSeek(click.x(), click.y(), click.button()) || super.mouseClicked(click, doubled)
+                || closeIfOutside(click.x(), click.y());
+    }
+
+    @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyInput input) {
+        // 여는 단축키를 한 번 더 누르면 닫기
+        if (toggleKey != null && toggleKey.matchesKey(input)) {
+            close();
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+        return super.keyPressed(input);
+    }
+    *///?} else {
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        return dragTo(mouseX) || super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
     }
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (dragging && button == 0) {
-            dragging = false;
-            MusicController.NowPlaying np = mod.music().nowPlayingInfo();
-            if (np != null && np.seekable()) mod.music().seek(Math.round(dragFrac * (double) np.durationMs()));
-            return true;
-        }
-        return super.mouseReleased(mouseX, mouseY, button);
+        return releaseSeek(button) || super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        MusicController.NowPlaying np = mod.music().nowPlayingInfo();
-        if (button == 0 && np != null && np.seekable() && overBar(mouseX, mouseY)) {
-            dragging = true;
-            dragFrac = fracAt(mouseX);
-            return true;
-        }
-        if (super.mouseClicked(mouseX, mouseY, button)) return true;
-        // 패널 바깥을 누르면 닫기
-        if (mouseX < px || mouseX > px + W || mouseY < py || mouseY > py + H) {
-            close();
-            return true;
-        }
-        return false;
+        return pressSeek(mouseX, mouseY, button) || super.mouseClicked(mouseX, mouseY, button)
+                || closeIfOutside(mouseX, mouseY);
     }
 
     @Override
@@ -218,5 +225,35 @@ public final class MiniPlayerScreen extends Screen {
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+    //?}
+
+    private boolean dragTo(double mouseX) {
+        if (!dragging) return false;
+        dragFrac = fracAt(mouseX);
+        return true;
+    }
+
+    private boolean releaseSeek(int button) {
+        if (!dragging || button != 0) return false;
+        dragging = false;
+        MusicController.NowPlaying np = mod.music().nowPlayingInfo();
+        if (np != null && np.seekable()) mod.music().seek(Math.round(dragFrac * (double) np.durationMs()));
+        return true;
+    }
+
+    private boolean pressSeek(double mouseX, double mouseY, int button) {
+        MusicController.NowPlaying np = mod.music().nowPlayingInfo();
+        if (button != 0 || np == null || !np.seekable() || !overBar(mouseX, mouseY)) return false;
+        dragging = true;
+        dragFrac = fracAt(mouseX);
+        return true;
+    }
+
+    /** 패널 바깥을 누르면 닫기. */
+    private boolean closeIfOutside(double mouseX, double mouseY) {
+        if (mouseX >= px && mouseX <= px + W && mouseY >= py && mouseY <= py + H) return false;
+        close();
+        return true;
     }
 }

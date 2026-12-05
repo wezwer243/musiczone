@@ -327,8 +327,11 @@ public final class ZoneMusicScreen extends Screen {
         List<ZonePack> packs = mod.packs().all();
         int top = packMenuTop();
         int h = packMenuRows() * MENU_ROW_H + 4;
+        // 다른 위젯·툴팁 위에. 1.21.6 부터는 GUI 행렬이 2D 라 z 가 없고 나중에 그린 것이 위에 온다(맨 끝에 그림)
+        //? if <1.21.6 {
         ctx.getMatrices().push();
-        ctx.getMatrices().translate(0, 0, 400); // 다른 위젯·툴팁 위에
+        ctx.getMatrices().translate(0, 0, 400);
+        //?}
         Theme.rect(ctx, packMenuX, top, packMenuW, h, Theme.CARD);
         Theme.outline(ctx, packMenuX, top, packMenuW, h, Theme.PANEL_BORDER);
         int hover = packMenuRowAt(mouseX, mouseY);
@@ -354,6 +357,7 @@ public final class ZoneMusicScreen extends Screen {
                 Theme.text(ctx, textRenderer, Lang.t("gui.manage_packs") + "…", packMenuX + 6, ty, Theme.TEXT_DIM);
             }
         }
+        //? if <1.21.6
         ctx.getMatrices().pop();
     }
 
@@ -1128,8 +1132,53 @@ public final class ZoneMusicScreen extends Screen {
 
     // ---- 동작 ----
 
+    // 입력 메서드는 1.21.9 에서 인자가 Click·KeyInput 으로 바뀌었다. 본문은 공용 메서드(handleKey·seekPress 등)에.
+    //? if >=1.21.9 {
+    /*@Override
+    public boolean keyPressed(net.minecraft.client.input.KeyInput input) {
+        return handleKey(input.key()) || super.keyPressed(input);
+    }
+
+    @Override
+    public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled) {
+        if (packMenuOpen) return packMenuClick(click.x(), click.y());
+        return seekPress(click.x(), click.y(), click.button()) || super.mouseClicked(click, doubled);
+    }
+
+    @Override
+    public boolean mouseDragged(net.minecraft.client.gui.Click click, double deltaX, double deltaY) {
+        return seekDrag(click.x()) || super.mouseDragged(click, deltaX, deltaY);
+    }
+
+    @Override
+    public boolean mouseReleased(net.minecraft.client.gui.Click click) {
+        return seekRelease(click.button()) || super.mouseReleased(click);
+    }
+    *///?} else {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        return handleKey(keyCode) || super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (packMenuOpen) return packMenuClick(mouseX, mouseY);
+        return seekPress(mouseX, mouseY, button) || super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        return seekDrag(mouseX) || super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        return seekRelease(button) || super.mouseReleased(mouseX, mouseY, button);
+    }
+    //?}
+
+    /** 화면이 직접 처리하는 키(Esc·Enter). 처리했으면 true. */
+    private boolean handleKey(int keyCode) {
         if (packMenuOpen && keyCode == GLFW.GLFW_KEY_ESCAPE) {
             packMenuOpen = false;
             return true;
@@ -1157,7 +1206,7 @@ public final class ZoneMusicScreen extends Screen {
             createZone();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return false;
     }
 
     private void createZone() {
@@ -1341,7 +1390,11 @@ public final class ZoneMusicScreen extends Screen {
 
     /** 1단계: 놓은 파일·폴더에서 음악 파일을 골라 확인 화면을 띄운다. */
     @Override
+    //? if >=1.21.4 {
     public void onFilesDropped(List<Path> paths) {
+    //?} else {
+    /*public void filesDragged(List<Path> paths) {
+    *///?}
         ZonePack p = pack();
         Zone z = zone();
         if (p == null || z == null) {
@@ -1711,37 +1764,27 @@ public final class ZoneMusicScreen extends Screen {
         return (float) Math.max(0, Math.min(1, (mx - seekBarX) / (double) seekBarW));
     }
 
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (packMenuOpen) return packMenuClick(mouseX, mouseY);
-        if (button == 0 && overSeekBar(mouseX, mouseY)) {
-            seekDragging = true;
-            seekDragFrac = seekFracAt(mouseX);
-            return true;
-        }
-        return super.mouseClicked(mouseX, mouseY, button);
+    private boolean seekPress(double mouseX, double mouseY, int button) {
+        if (button != 0 || !overSeekBar(mouseX, mouseY)) return false;
+        seekDragging = true;
+        seekDragFrac = seekFracAt(mouseX);
+        return true;
     }
 
-    @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (seekDragging) {
-            seekDragFrac = seekFracAt(mouseX);
-            return true;
-        }
-        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    private boolean seekDrag(double mouseX) {
+        if (!seekDragging) return false;
+        seekDragFrac = seekFracAt(mouseX);
+        return true;
     }
 
-    @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (seekDragging && button == 0) {
-            seekDragging = false;
-            if (seekBarActive) {
-                String error = mod.music().seek(Math.round(seekDragFrac * (double) seekBarDurationMs));
-                if (error != null) setStatus(error, true);
-            }
-            return true;
+    private boolean seekRelease(int button) {
+        if (!seekDragging || button != 0) return false;
+        seekDragging = false;
+        if (seekBarActive) {
+            String error = mod.music().seek(Math.round(seekDragFrac * (double) seekBarDurationMs));
+            if (error != null) setStatus(error, true);
         }
-        return super.mouseReleased(mouseX, mouseY, button);
+        return true;
     }
 
     private void renderZonesOverlay(DrawContext ctx) {

@@ -32,13 +32,24 @@ public final class FlatTextField extends TextFieldWidget {
         return isVisible() && mouseX >= boxX && mouseX < boxX + boxW && mouseY >= boxY && mouseY < boxY + boxH;
     }
 
+    // 상자 여백을 눌러도 글자 줄을 누른 것으로 처리
+    //? if >=1.21.9 {
+    /*@Override
+    public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled) {
+        if (!isVisible() || !isMouseOver(click.x(), click.y())) return false;
+        return super.mouseClicked(
+                new net.minecraft.client.gui.Click(clampX(click.x()), getY() + 4, click.buttonInfo()), doubled);
+    }
+    *///?} else {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (!isVisible() || !isMouseOver(mouseX, mouseY)) return false;
-        // 상자 여백을 눌러도 글자 줄을 누른 것으로 처리
-        double clampedX = Math.max(getX(), Math.min(getX() + getWidth() - 1, mouseX));
-        double clampedY = getY() + 4;
-        return super.mouseClicked(clampedX, clampedY, button);
+        return super.mouseClicked(clampX(mouseX), getY() + 4, button);
+    }
+    //?}
+
+    private double clampX(double mouseX) {
+        return Math.max(getX(), Math.min(getX() + getWidth() - 1, mouseX));
     }
 
     @Override

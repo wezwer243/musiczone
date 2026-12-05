@@ -60,8 +60,29 @@ public final class CycleRow<T> extends ClickableWidget {
         onChange.accept(value());
     }
 
+    //? if >=1.21.9 {
+    /*@Override
+    public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled) {
+        return clickAt(click.x(), click.y(), click.button());
+    }
+
+    @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyInput input) {
+        return keyDown(input.key());
+    }
+    *///?} else {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        return clickAt(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        return keyDown(keyCode);
+    }
+    //?}
+
+    private boolean clickAt(double mouseX, double mouseY, int button) {
         if (!active || !visible || !isMouseOver(mouseX, mouseY)) return false;
         if (button != 0 && button != 1) return false;
         playDownSound(MinecraftClient.getInstance().getSoundManager());
@@ -69,8 +90,7 @@ public final class CycleRow<T> extends ClickableWidget {
         return true;
     }
 
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    private boolean keyDown(int keyCode) {
         if (!active) return false;
         switch (keyCode) {
             case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_SPACE, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_RIGHT -> cycle(1);

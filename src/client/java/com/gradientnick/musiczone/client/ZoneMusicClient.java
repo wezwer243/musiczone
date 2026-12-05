@@ -92,11 +92,17 @@ public final class ZoneMusicClient implements ClientModInitializer {
         new SelectionWand(this).register();
         new ZoneRenderer(this).register();
 
+        // 조작 설정의 묶음. 1.21.9 부터 문자열 대신 Category(번역 키 key.category.musiczone.main)
+        //? if >=1.21.9 {
+        /*KeyBinding.Category category = KeyBinding.Category.create(net.minecraft.util.Identifier.of("musiczone", "main"));
+        *///?} else {
+        String category = "key.categories.musiczone";
+        //?}
         KeyBinding openGui = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.musiczone.open", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, "key.categories.musiczone"));
+                "key.musiczone.open", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
         // 미니 플레이어: 눌러서 열고, 열린 상태에서 다시 누르면 닫힘 (닫기는 MiniPlayerScreen.keyPressed)
         KeyBinding miniPlayer = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.musiczone.mini", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_I, "key.categories.musiczone"));
+                "key.musiczone.mini", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_I, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             tracker.tick(client);

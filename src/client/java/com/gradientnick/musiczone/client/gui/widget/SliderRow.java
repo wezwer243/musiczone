@@ -66,10 +66,31 @@ public final class SliderRow extends ClickableWidget {
         setValue((mouseX - trackX()) / trackW());
     }
 
+    // 입력 메서드는 1.21.9 에서 인자가 Click·KeyInput 으로 바뀌었다. 본문은 아래 공용 메서드에.
+    //? if >=1.21.9 {
+    /*@Override
+    public void onClick(net.minecraft.client.gui.Click click, boolean doubled) {
+        pressAt(click.x());
+    }
+
+    @Override
+    protected void onDrag(net.minecraft.client.gui.Click click, double deltaX, double deltaY) {
+        setFromMouse(click.x());
+    }
+
+    @Override
+    public void onRelease(net.minecraft.client.gui.Click click) {
+        release();
+    }
+
+    @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyInput input) {
+        return keyDown(input.key());
+    }
+    *///?} else {
     @Override
     public void onClick(double mouseX, double mouseY) {
-        dragging = true;
-        setFromMouse(mouseX);
+        pressAt(mouseX);
     }
 
     @Override
@@ -79,6 +100,21 @@ public final class SliderRow extends ClickableWidget {
 
     @Override
     public void onRelease(double mouseX, double mouseY) {
+        release();
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        return keyDown(keyCode);
+    }
+    //?}
+
+    private void pressAt(double mouseX) {
+        dragging = true;
+        setFromMouse(mouseX);
+    }
+
+    private void release() {
         if (dragging) {
             dragging = false;
             onCommit.run();
@@ -90,8 +126,7 @@ public final class SliderRow extends ClickableWidget {
         // 끌 때마다 딸깍 소리 나지 않게
     }
 
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    private boolean keyDown(int keyCode) {
         if (!active) return false;
         if (keyCode == GLFW.GLFW_KEY_LEFT || keyCode == GLFW.GLFW_KEY_RIGHT) {
             setValue(value + (keyCode == GLFW.GLFW_KEY_LEFT ? -step : step));

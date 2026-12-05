@@ -7,13 +7,14 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.gui.tooltip.Tooltip;
-import net.minecraft.client.gui.widget.PressableWidget;
+import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.function.Consumer;
 
 /** 왼쪽에 이름, 오른쪽에 켬/끔 스위치가 있는 한 줄. 줄 어디를 눌러도 바뀐다. */
-public final class ToggleRow extends PressableWidget {
+public final class ToggleRow extends ClickableWidget {
     private static final int SWITCH_W = 22;
     private static final int SWITCH_H = 12;
 
@@ -40,10 +41,40 @@ public final class ToggleRow extends PressableWidget {
         return value;
     }
 
-    @Override
-    public void onPress() {
+    private void press() {
         value = !value;
         onChange.accept(value);
+    }
+
+    // 누르기: 클릭과 Enter·Space. PressableWidget 은 1.21.11 에서 renderWidget 이 final 이 돼 못 쓴다.
+    //? if >=1.21.9 {
+    /*@Override
+    public void onClick(net.minecraft.client.gui.Click click, boolean doubled) {
+        press();
+    }
+
+    @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyInput input) {
+        return pressByKey(input.key());
+    }
+    *///?} else {
+    @Override
+    public void onClick(double mouseX, double mouseY) {
+        press();
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        return pressByKey(keyCode);
+    }
+    //?}
+
+    private boolean pressByKey(int keyCode) {
+        if (!active || !visible) return false;
+        if (keyCode != GLFW.GLFW_KEY_ENTER && keyCode != GLFW.GLFW_KEY_KP_ENTER && keyCode != GLFW.GLFW_KEY_SPACE) return false;
+        playDownSound(MinecraftClient.getInstance().getSoundManager());
+        press();
+        return true;
     }
 
     @Override

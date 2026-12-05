@@ -1,5 +1,6 @@
 {
   "key.categories.musiczone": "ZoneMusic",
+  "key.category.musiczone.main": "ZoneMusic",
   "key.musiczone.open": "ZoneMusic 화면 열기",
   "key.musiczone.mini": "미니 플레이어 열기/닫기",
   "musiczone.common.on": "켬",

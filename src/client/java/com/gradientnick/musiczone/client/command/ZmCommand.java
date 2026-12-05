@@ -552,11 +552,11 @@ public final class ZmCommand {
         if (ctx.getSource().getPlayer() == null) return fail(ctx, Lang.t("common.not_in_world"));
         BlockPos pos = ctx.getSource().getPlayer().getBlockPos();
         if (coords != null) {
-            var base = ctx.getSource().getPlayer().getPos();
+            var player = ctx.getSource().getPlayer();
             pos = new BlockPos(
-                    CoordArgumentType.get(coords, "x").resolve(base.x),
-                    CoordArgumentType.get(coords, "y").resolve(base.y),
-                    CoordArgumentType.get(coords, "z").resolve(base.z));
+                    CoordArgumentType.get(coords, "x").resolve(player.getX()),
+                    CoordArgumentType.get(coords, "y").resolve(player.getY()),
+                    CoordArgumentType.get(coords, "z").resolve(player.getZ()));
         }
         if (which == 1) mod.pos1 = pos; else mod.pos2 = pos;
         ok(ctx, "pos" + which + " = " + pos.toShortString()
