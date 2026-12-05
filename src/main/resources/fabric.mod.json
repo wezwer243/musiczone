@@ -30,9 +30,9 @@
     }
   ],
   "depends": {
-    "fabricloader": ">=0.16.9",
+    "fabricloader": ">=${loader_min}",
     "fabric-api": "*",
-    "minecraft": "${minecraft_version}",
+    "minecraft": "${minecraft}",
     "java": ">=21"
   },
   "suggests": {

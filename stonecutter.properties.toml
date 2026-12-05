@@ -1,0 +1,10 @@
+# 마인크래프트 버전(노드)마다 다른 값. 공통 값(mod_version 등)은 gradle.properties.
+#   mod.mc_compat   fabric.mod.json 의 minecraft 조건 (이 jar 가 받는 버전 범위)
+#   mod.loader_min  fabric.mod.json 의 fabricloader 최소 버전 (그 버전 Fabric API 가 요구하는 값)
+
+["1.21.4"]
+mod.mc_compat = "1.21.4"
+mod.loader_min = "0.16.9"
+deps.yarn = "1.21.4+build.8"
+deps.fabric_api = "0.119.4+1.21.4"
+deps.modmenu = "13.0.1"
