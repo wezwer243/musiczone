@@ -233,10 +233,15 @@ GUI의 가져오기 버튼은 미리보기 화면에서 확인합니다.
 
 ## 빌드
 
+Gradle을 JDK 25 이상으로 실행해야 합니다(Stonecutter 요구, 모드 자체는 Java 21용으로 컴파일).
+
 ```
-./gradlew build          # build/libs/musiczone-<버전>.jar
-./gradlew runClient      # 개발용 클라이언트
+./gradlew buildAndCollect      # 전 버전 빌드 → build/libs/<버전>/musiczone-<버전>+mc<게임 버전>.jar
+./gradlew :1.21.4:build        # 한 버전만
+./gradlew :1.21.4:runClient    # 그 버전 개발용 클라이언트
 ```
+
+프로젝트 경로에 한글 등 영문이 아닌 글자가 있으면 `runClient`가 시작하지 못할 수 있습니다. 짧은 영문 경로에서 실행하세요.
 
 ## 라이선스
 
