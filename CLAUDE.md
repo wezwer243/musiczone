@@ -5,16 +5,43 @@
 
 ## 환경
 
-- Minecraft 1.21.4 / Fabric Loader / Fabric API / Java 21 / Yarn 매핑
+- Minecraft **1.21 ~ 1.21.11**(1.7.0부터, Stonecutter로 버전별 jar 7개) / Fabric Loader / Fabric API / Java 21 / Yarn 매핑
+- 빌드 도구: Gradle 9.7.1 + Loom 1.17 + **Stonecutter 0.10.1**(Gradle을 **JDK 25 이상**으로 실행해야 함, 컴파일 대상은 Java 21). 빌드 스크립트는 Kotlin DSL(`settings.gradle.kts`·`stonecutter.gradle.kts`·`build.gradle.kts`)
 - 소스셋 분리 템플릿: `src/main`(공용, 사실상 빈 진입점), `src/client`(실제 코드 전부 여기)
 - 패키지 루트: `com.gradientnick.musiczone.client`
 
 ## 빌드·실행
 
 ```
-./gradlew build          # 빌드
-./gradlew runClient      # 개발용 클라이언트 실행
+./gradlew buildAndCollect        # 7개 버전 전부 빌드 → build/libs/<모드 버전>/musiczone-<버전>+mc<노드>.jar
+./gradlew :1.21.4:build          # 한 버전만
+./gradlew :1.21.11:runClient     # 그 버전 개발용 클라이언트 (실행 폴더: 1.21.4 는 run/, 나머지는 versions/<노드>/run/)
 ```
+
+**runClient 는 지금 경로에서 실패한다**: 프로젝트 경로에 한글이 있으면 Loom 이 클래스패스 argfile 을 못 쓰고, 명령줄이 Windows 한도(32,767자)를 넘어 Gradle 이 클래스패스를 jar 하나로 줄이는데 그러면 Fabric Loader 가 "trying to load FabricLoaderImpl from target class loader"로 죽는다. 짧은 영문 경로에서 돌리면 된다(예: `subst M: <프로젝트 폴더>` 후 `M:`에서 실행, 끝나면 `subst M: /D`. **드라이브 매핑은 사용자에게 먼저 말하고 만들 것**). 빌드(`buildAndCollect`)는 지금 경로에서 문제없음.
+
+## 멀티버전 (Stonecutter, 1.7.0)
+
+소스는 하나(`src/`)이고 커밋 기준은 1.21.4. 노드마다 `versions/<노드>/build/generated/stonecutter/`에 그 버전용 소스가 만들어져 컴파일된다(`versions/`는 전부 생성물, 커밋 안 함).
+
+| 노드(빌드 기준) | jar 가 받는 범위 | 비고 |
+|---|---|---|
+| 1.21.1 | 1.21 ~ 1.21.1 | jackson 포함(MC 미동봉) |
+| 1.21.3 | 1.21.2 ~ 1.21.3 | |
+| 1.21.4 | 1.21.4 | 커밋 기준(`vcsVersion`) |
+| 1.21.5 | 1.21.5 | |
+| 1.21.8 | 1.21.6 ~ 1.21.8 | |
+| 1.21.10 | 1.21.9 ~ 1.21.10 | 1.21.9 는 Fabric API 에 월드 렌더 이벤트가 없어 **구역 경계선만 안 그림**(`ZoneRenderer.register` 가 `LinkageError` 를 잡음) |
+| 1.21.11 | 1.21.11 | jackson·httpclient·httpcore·commons-logging 포함(MC 미동봉) |
+
+- 버전마다 다른 값(Yarn·Fabric API·ModMenu·`minecraft` 범위·로더 최소)은 `stonecutter.properties.toml`, 공통 값(`mod_version`, lavaplayer 등)은 `gradle.properties`. 노드 추가는 `settings.gradle.kts`의 `versions(...)`와 toml 두 곳
+- 버전 분기는 주석으로: `//? if >=1.21.9 {` … `//?} else {` … `//?}`. 지금 기준(1.21.4)에서 꺼진 쪽은 `/* … */`로 주석 처리된 채 커밋된다(그 안에는 `/* */`·javadoc 을 못 씀, `//` 만). 한 줄만이면 `//? if <1.21.6` 다음 줄
+- **분기를 줄이는 규칙**: 버전마다 시그니처가 다른 오버라이드는 껍데기만 두 벌 두고 본문은 버전 무관 메서드로 뺀다(`handleKey`·`seekPress`·`pressAt`·`keyDown` 등). 새 입력 처리를 넣을 때도 이 방식으로
+- 버전별 차이(전부 컴파일로 확인): 파일 끌어다 놓기 `filesDragged`(≤1.21.3) → `onFilesDropped`; GUI 행렬 z 이동은 <1.21.6 만(1.21.6+ 는 2D 행렬, 나중에 그린 것이 위); 입력 메서드 `Click`·`KeyInput`(1.21.9+), `KeyBinding.Category`(1.21.9+, 번역 키 `key.category.musiczone.main`, 옛 키 `key.categories.musiczone` 도 유지); 월드 렌더 이벤트 `rendering.v1.WorldRenderEvents.AFTER_TRANSLUCENT`(≤1.21.8) → `rendering.v1.world.WorldRenderEvents.BEFORE_TRANSLUCENT`(1.21.10+, 카메라 위치는 `gameRenderer.getCamera().getCameraPos()`); 선 레이어 `RenderLayer.getLines()` → `RenderLayers.lines()` + 정점 `lineWidth`(1.21.11)
+- 구역 상자는 `ZoneRenderer.drawBox`가 12변을 직접 그린다(바닐라 `WorldRenderer.drawBox` → `VertexRendering.drawBox` → 1.21.11 삭제). `FlatButton`·`ToggleRow`는 `ClickableWidget` 기반(1.21.11 에서 `PressableWidget.renderWidget` 이 final), Enter·Space 누르기는 `pressByKey`
+- 믹스인 대상(`MusicTracker.tick`·`current`·`stop`, `SoundManager.soundSystem`, `SoundSystem.sources`, `BiomeAccess.seed`, `Source.pause`·`resume`)은 7개 버전 모두 같은 이름(jar 로 확인) → 믹스인은 분기 없음
+- `HudRenderCallback`은 1.21.11 까지 있어(deprecated) 그대로 씀. 플레이어 좌표는 `getX()/getY()/getZ()`(`Entity.getPos()` 는 1.21.9+ 에 없음)
+- 검증 상태(2026-12-05): 7개 노드 빌드 성공, 7개 모두 개발 클라이언트로 타이틀 화면까지 시작 확인(믹스인·초기화). **인게임 동작(월드 입장·GUI 조작·경계선·재생)과 배포 jar 를 실제 런처에서 돌리는 것은 1.21.4 외 미확인** — 특히 1.21.6+ 팩 드롭다운과 툴팁 앞뒤 순서, 1.21.10+ 경계선이 보이는지·선 굵기(`LINE_WIDTH` 2.5), 구간 jar 가 범위 끝 버전(1.21, 1.21.2, 1.21.6·7, 1.21.9)에서 도는지
 
 ## 확정된 결정사항
 
@@ -58,7 +85,7 @@
 - [x] 4. 유튜브 — youtube-source **스냅샷 f45bbb7a(2026-08-19)** 사용. 정식 1.18.2는 "로그인 필요" 영상(ANDROID_VR 거부)을 못 틀지만 스냅샷은 IOS·ANDROID로 재생됨(MC 밖 테스트로 확인). 클라이언트 순서 ANDROID_VR → IOS → ANDROID → TVHTML5_SIMPLY → WEB → WEB_EMBEDDED → MUSIC. WEB은 SABR(URL 없는 형식)·MWEB은 sig 추출 실패로 사실상 못 씀. 2026-09-11 인게임에서 66분짜리 플레이리스트 영상 재생 확인됨
 - [x] 5. 공유 — `/zm export`(클립보드 ZM1:)·`/zm export file`, `/zm import`(클립보드)·`/zm import file <이름>`(zonemusic/import/), 미리보기 → `confirm [here]`
 - [x] 6. 편의 — 재생 모드, 막대기 지팡이, 구역 경계선 표시(`ZoneRenderer`, 지팡이 켜짐 또는 `/zm show`), 팩 기본 음악(처음엔 `ZonePack.defaultTracks`, 1.3.0부터 월드별 `ZonePack.defaults`. 구역 밖에서 가상 구역 `(기본)`으로 재생, `/zm default ...`)
-- [x] 7. 배포 준비 — README.md, THIRD_PARTY_NOTICES.md(jar에 포함), 버전 1.6.3(로더 요구 >=0.16.9), 아이콘 없음(AI 생성이라 1.6.2에서 삭제, Modrinth 규칙), 네이티브 축소(29MB→14MB). **macOS(Apple Silicon)·Linux 실기 테스트는 미완**(darwin 유니버설·linux-x86-64·linux-aarch64 네이티브만 포함)
+- [x] 7. 배포 준비 — README.md, THIRD_PARTY_NOTICES.md(jar에 포함), 버전 1.7.0(로더 요구는 노드별, 1.21.4 는 >=0.16.9), 아이콘 없음(AI 생성이라 1.6.2에서 삭제, Modrinth 규칙), 네이티브 축소(29MB→14MB). **macOS(Apple Silicon)·Linux 실기 테스트는 미완**(darwin 유니버설·linux-x86-64·linux-aarch64 네이티브만 포함)
 
 단계가 끝나면 위 체크박스를 갱신할 것.
 
@@ -76,7 +103,7 @@
 - GUI 팩 관리(1.2.0, 1.3.0에서 서버 단위로 정리): 탭 구역/**팩**/설정. 팩 탭 = 왼쪽 팩 목록(상태 점 ● 이 서버 팩·재생됨/◐ 팩 전체 시드 조건만 달라 재생 안 됨/○ 다른 서버/× 꺼짐, 짧은 적용 대상) + "+ 이 서버용 새 팩"·"팩 파일 다시 읽기", 오른쪽 = 이름 변경·상태·"이 서버로"(맞지 않을 때만)·팩 켜기·적용 대상(서버 줄만, 설정 탭에서 옮김)·구역 편집 →/내보내기/팩 삭제(두 번). 머리줄 팩 버튼은 드롭다운(z 400으로 위에 그림, 열려 있으면 `mouseClicked`가 먼저 가로챔, Esc로 닫기). 구역 탭은 편집 중인 팩이 여기서 재생 안 되면 "구역" 제목 옆에 "⚠ 다른 서버 팩"(꺼진 팩이면 "⚠ 꺼진 팩", 시드 조건만 다르면 "⚠ 시드 조건이 다른 팩") + 이 서버 팩이 있으면 "전환", 없으면 "새 팩" 버튼. 화면이 열린 채 편집 대상이 바뀌면 `tick`에서 다시 짬(`builtForPack`)
 - 명령어는 "현재 팩"(`settings.activePack`, 없으면 현재 월드에 맞는 팩 자동 선택) 기준. 명령어 출력에서 팩의 적용 대상은 `ZonePack.describeTarget()`으로만 표시(팩의 `world`·`seed`는 1.3.0부터 보통 `*`라 직접 찍지 않음, `/zm pack create` 메시지 1.5.7에서 정리). `/zm pos1`·`/zm pos2`(인자 없으면 서 있는 위치, `<x> <y> <z>` 지정 가능·`~` 상대 좌표는 `CoordArgumentType`, 바닐라 `BlockPosArgumentType`은 ServerCommandSource가 필요해 못 씀) → `/zm create <구역>` → `/zm add <음원>`(서 있는 구역) 순. 팩이 없으면 `/zm create` 시 자동 생성
 - 이름 인자는 `NameArgumentType`(공백까지 아무 문자, 한글 OK, 따옴표 선택). 바닐라 `string()`은 한글을 따옴표 없이 못 읽으므로 쓰지 말 것. `/zm add`는 첫 단어가 현재 팩의 구역 이름이면 구역 지정, 아니면 전체를 음원으로 해석
-- 라이브러리 번들: Loom `include`(jar-in-jar)로 lavaplayer 2.2.7, lava-common, youtube-source v2·common(스냅샷 `f45bbb7a…-SNAPSHOT`, `gradle.properties`의 `youtube_source_version`, 저장소 `maven.lavalink.dev/snapshots`), nanojson 1.7, rhino·rhino-engine 1.7.15, jsoup 1.16.1, org.json 20240303, jetbrains-annotations 24.0.0. **lavaplayer-natives는 `include`가 아니라** `trimLavaNatives` 작업이 win-x86-64·darwin·linux-x86-64·linux-aarch64만 남긴 jar(`gradle/lavaplayer-natives.fabric.mod.json`을 넣어 모드로 만듦)를 `jar` 블록에서 `META-INF/jars`에 직접 넣고 `fabric.mod.json`의 `jars`에 등록. **jackson·httpclient·httpcore·commons-*·slf4j는 MC 1.21.4 동봉분을 사용**하며, 개발 실행에서도 같은 jackson 2.13.4(databind는 2.13.4.2)로 `force` 고정. jar 크기 약 14MB(축소 전 29MB). ModMenu 13.0.1은 `modImplementation`(번들 안 함, `suggests`). 개발 로더는 0.19.3이지만 `fabric.mod.json` 요구는 `>=0.16.9`
+- 라이브러리 번들: Loom `include`(jar-in-jar)로 lavaplayer 2.2.7, lava-common, youtube-source v2·common(스냅샷 `f45bbb7a…-SNAPSHOT`, `gradle.properties`의 `youtube_source_version`, 저장소 `maven.lavalink.dev/snapshots`), nanojson 1.7, rhino·rhino-engine 1.7.15, jsoup 1.16.1, org.json 20240303, jetbrains-annotations 24.0.0. **lavaplayer-natives는 `include`가 아니라** `trimLavaNatives` 작업이 win-x86-64·darwin·linux-x86-64·linux-aarch64만 남긴 jar(`gradle/lavaplayer-natives.fabric.mod.json`을 넣어 모드로 만듦)를 `jar` 블록에서 `META-INF/jars`에 직접 넣고 `fabric.mod.json`의 `jars`에 등록. **jackson·httpclient·httpcore·commons-*·slf4j는 MC 동봉분을 사용**(동봉하지 않는 1.21~1.21.1·1.21.11 노드만 `build.gradle.kts`의 `bundleJackson`·`bundleHttpClient`로 포함)하며, 개발 실행에서도 같은 jackson 2.13.4(databind는 2.13.4.2)로 `force` 고정. jar 크기 약 14MB(축소 전 29MB). ModMenu는 `modImplementation`(번들 안 함, `suggests`, 버전은 노드별 `deps.modmenu`). 개발 로더는 0.19.3이지만 `fabric.mod.json` 요구는 노드별 `mod.loader_min`
 - 재생 흐름: `MusicController`(클라이언트 스레드) → lavaplayer `AudioPlayer` → 피더 스레드가 `PcmRingBuffer`(5초)에 기록 → `ZoneSoundInstance`. 곡 끝 판정은 링이 빈 뒤 24틱 대기(OpenAL 큐 잔여분). 사운드 인스턴스가 엔진에서 사라지면 최대 3회 재생성. **마스터 볼륨 0이면 바닐라 `SoundSystem.play`가 조용히 재생을 건너뛰고(0으로 내릴 때 `stopAll`도 함)** → 이때는 인스턴스만 내리고 링이 찬 채 대기, 볼륨이 돌아오면 그 위치에서 페이드인(재시작 횟수 안 셈, 1.1.1)
 - GUI: 외부 UI 라이브러리 없음(Cloth Config·owo 없음). 1.1.0부터 `gui.widget`의 직접 그린 위젯(`Theme` 색, 강조색 초록 `0xFF3DDC84`)으로 전면 교체. 구성은 머리줄(제목·탭·팩 선택·닫기) / 본문 / 아래 재생 막대(지금 곡·진행 막대·멈춤/재생·다음·내보내기·가져오기, 상태 메시지는 5초 동안 지금 곡 자리에). **480×270(1080p 자동 배율 4)에서 겹치지 않게** 맞춤. 패널은 `renderBackground`에서 그려야 위젯 아래에 깔림. 구역 삭제·기본 음악 비우기·범위·팩 삭제는 두 번 눌러야 실행(3초). `FlatList` 스크롤바는 4px 막대지만 오른쪽 10px를 잡는 영역으로, 손잡이를 잡은 지점 유지(1.5.2). `FlatTextField`는 바닐라 배경을 끄고 위젯을 글자 줄 크기로 둔 뒤 클릭 판정만 바깥 상자로 넓힘. 열기: `/zm gui`(채팅 닫힘 뒤 열리도록 `client.send`로 지연), 키바인드 `key.musiczone.open`(기본 미지정), ModMenu 설정 버튼. 편집은 즉시 `PackManager.save` + `tracker.invalidate`. **유튜브 허용 설정은 GUI에 넣지 않기로 함(사용자 요청)** — 명령어 `/zm set youtube` 만
 - 트랙 문자열 뒤 `#시작` / `#시작-끝`(`TrackSpec`)으로 구간 지정. 검증·식별자 변환·파일 존재 확인은 모두 `TrackSpec.stripFragment` 후에. 재생 위치는 `PcmRingBuffer.totalReadBytes`로 계산(스피커보다 ≤1초 앞섬)

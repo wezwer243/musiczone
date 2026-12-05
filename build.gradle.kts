@@ -112,9 +112,7 @@ configurations.all {
 
 java {
     withSourcesJar()
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
+    // 툴체인은 지정하지 않는다: Gradle 을 돌리는 JDK(Stonecutter 가 25 이상을 요구)로 컴파일(release 21)·개발 실행한다.
 }
 
 tasks {

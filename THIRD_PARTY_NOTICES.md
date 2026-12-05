@@ -14,7 +14,15 @@ ZoneMusic itself does not include any music files or user-made zone packs.
 | nanojson | 1.7 | Apache License 2.0 | https://github.com/mmastrac/nanojson |
 | JetBrains Annotations | 24.0.0 | Apache License 2.0 | https://github.com/JetBrains/java-annotations |
 
-The following are used but **not** bundled because Minecraft 1.21.4 already ships them:
+Bundled only in the jars for Minecraft versions that do not ship them:
+
+| Component | Version | License | In which jars |
+|---|---|---|---|
+| Jackson (`jackson-core`, `jackson-annotations`, `jackson-databind`) | 2.13.4 (databind 2.13.4.2) | Apache License 2.0 | `+mc1.21.1`, `+mc1.21.11` |
+| Apache HttpClient / HttpCore | 4.5.14 / 4.4.16 | Apache License 2.0 | `+mc1.21.11` |
+| Apache Commons Logging | 1.2 | Apache License 2.0 | `+mc1.21.11` |
+
+The following are used but **not** bundled where Minecraft already ships them:
 Jackson (Apache-2.0), Apache HttpClient / HttpCore (Apache-2.0), Apache Commons IO / Codec / Logging (Apache-2.0), SLF4J (MIT).
 
 ## License texts

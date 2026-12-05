@@ -16,7 +16,7 @@ Nothing is installed on the server, and only you hear the music.
 Give your base, town or server spots their own soundtrack without any server plugin, and share the setup with friends.
 
 **Before you download**
-- Requires Minecraft 1.21.4, Fabric Loader 0.16.9+, Fabric API, Java 21. ModMenu is optional.
+- Requires Minecraft 1.21 – 1.21.11 (pick the file for your version), Fabric Loader, Fabric API, Java 21. ModMenu is optional.
 - The in-game interface is available in English and Korean and follows your Minecraft language setting.
 - Bundled native audio codecs cover Windows x64, macOS (Intel and Apple Silicon) and Linux x64/arm64. macOS and Linux have not been tested on real hardware yet.
 - **Network access**: the mod connects only to the links you add yourself (HTTPS links and YouTube). It contacts them to play tracks, to expand a YouTube playlist into its videos when you add one, to read track titles and lengths for the track list, and to pre-load the first track when you come within 16 blocks of a zone. YouTube playback uses YouTube's public endpoints through the youtube-source library, without login, OAuth or poToken. No account information or personal data is sent, and the mod has no server of its own. Local files never leave your computer.
@@ -32,15 +32,15 @@ Quick start: `/zm wand` → left-click a block (pos1) and right-click another (p
 좌표로 지정한 구역에 들어가면 설정한 음악이 재생되는 **클라이언트 전용** Fabric 모드입니다.
 서버에 설치할 필요가 없고 소리는 본인에게만 들립니다.
 
-- Minecraft 1.21.4 / Fabric Loader 0.16.9+ / Fabric API 필요 / Java 21
+- Minecraft 1.21 ~ 1.21.11(버전에 맞는 파일 사용) / Fabric Loader / Fabric API 필요 / Java 21
 - 음원: 로컬 mp3·ogg·wav·flac 등, HTTPS 링크, 유튜브 링크
 - 구역은 팩 단위로 저장되며 클립보드 문자열이나 JSON 파일로 다른 사람과 공유할 수 있습니다
 - ModMenu는 선택 사항입니다
 
 ## 설치
 
-1. `musiczone-<버전>.jar`를 `mods/` 폴더에 넣습니다.
-2. Fabric API(1.21.4용)도 `mods/`에 있어야 합니다.
+1. 게임 버전에 맞는 `musiczone-<버전>+mc<게임 버전>.jar`를 `mods/` 폴더에 넣습니다. 파일 이름의 게임 버전이 받는 범위: `mc1.21.1` = 1.21~1.21.1, `mc1.21.3` = 1.21.2~1.21.3, `mc1.21.4`, `mc1.21.5`, `mc1.21.8` = 1.21.6~1.21.8, `mc1.21.10` = 1.21.9~1.21.10, `mc1.21.11`. (1.21.9에서는 구역 경계선 표시만 안 됩니다.)
+2. 같은 게임 버전용 Fabric API도 `mods/`에 있어야 합니다.
 3. 모드는 아래 폴더를 씁니다(`music/`·`packs/`·`settings.json`은 처음 실행 때, 나머지는 처음 쓸 때 생깁니다).
 
 ```
