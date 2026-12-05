@@ -99,6 +99,9 @@ dependencies {
         include("org.apache.httpcomponents:httpcore:4.4.16")
         include("commons-logging:commons-logging:1.2")
     }
+
+    // tryClient(아래) 가 배포 jar 와 함께 mods 로 넣는 것
+    "productionRuntimeMods"("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
 }
 
 // 개발 실행도 프로덕션과 같은 jackson 2.13 을 쓰도록 고정 — 호환 문제를 개발 중에 발견하기 위함
@@ -141,6 +144,14 @@ tasks {
         from(trimLavaNatives) {
             into("META-INF/jars")
         }
+    }
+
+    // 배포 jar 를 실제(난독화된) 게임에 끼워 띄운다. 개발 실행(runClient)과 달리 런처에서 돌리는 것과 같은 조건.
+    // 실행 폴더는 build/try/<게임 버전>/ (일회용, 지워도 됨).
+    register<net.fabricmc.loom.task.prod.ClientProductionRunTask>("tryClient") {
+        group = "fabric"
+        description = "배포 jar + Fabric API 만 넣은 일회용 클라이언트 실행"
+        runDir = rootProject.layout.buildDirectory.dir("try/$mcVersion")
     }
 
     register<Copy>("buildAndCollect") {

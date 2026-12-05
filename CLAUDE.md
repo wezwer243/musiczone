@@ -16,9 +16,10 @@
 ./gradlew buildAndCollect        # 7개 버전 전부 빌드 → build/libs/<모드 버전>/musiczone-<버전>+mc<노드>.jar
 ./gradlew :1.21.4:build          # 한 버전만
 ./gradlew :1.21.11:runClient     # 그 버전 개발용 클라이언트 (실행 폴더: 1.21.4 는 run/, 나머지는 versions/<노드>/run/)
+./gradlew :1.21.11:tryClient     # 그 버전 배포 jar + Fabric API 만 넣은 일회용 실행 (실행 폴더 build/try/<노드>/, 오프라인이라 싱글만)
 ```
 
-**runClient 는 지금 경로에서 실패한다**: 프로젝트 경로에 한글이 있으면 Loom 이 클래스패스 argfile 을 못 쓰고, 명령줄이 Windows 한도(32,767자)를 넘어 Gradle 이 클래스패스를 jar 하나로 줄이는데 그러면 Fabric Loader 가 "trying to load FabricLoaderImpl from target class loader"로 죽는다. 짧은 영문 경로에서 돌리면 된다(예: `subst M: <프로젝트 폴더>` 후 `M:`에서 실행, 끝나면 `subst M: /D`. **드라이브 매핑은 사용자에게 먼저 말하고 만들 것**). 빌드(`buildAndCollect`)는 지금 경로에서 문제없음.
+**runClient 는 지금 경로에서 실패한다**: 프로젝트 경로에 한글이 있으면 Loom 이 클래스패스 argfile 을 못 쓰고, 명령줄이 Windows 한도(32,767자)를 넘어 Gradle 이 클래스패스를 jar 하나로 줄이는데 그러면 Fabric Loader 가 "trying to load FabricLoaderImpl from target class loader"로 죽는다. 짧은 영문 경로에서 돌리면 된다(예: `subst M: <프로젝트 폴더>` 후 `M:`에서 실행, 끝나면 `subst M: /D`. **드라이브 매핑은 사용자에게 먼저 말하고 만들 것**). 빌드(`buildAndCollect`)와 `tryClient`(클래스패스가 짧음)는 지금 경로에서 문제없음. 인게임 확인은 `tryClient`로 버전마다 창을 띄우고 사용자가 만져 본 뒤 끄면 `build/try/<노드>/logs/latest.log`를 읽는 흐름.
 
 ## 멀티버전 (Stonecutter, 1.7.0)
 
@@ -41,7 +42,7 @@
 - 구역 상자는 `ZoneRenderer.drawBox`가 12변을 직접 그린다(바닐라 `WorldRenderer.drawBox` → `VertexRendering.drawBox` → 1.21.11 삭제). `FlatButton`·`ToggleRow`는 `ClickableWidget` 기반(1.21.11 에서 `PressableWidget.renderWidget` 이 final), Enter·Space 누르기는 `pressByKey`
 - 믹스인 대상(`MusicTracker.tick`·`current`·`stop`, `SoundManager.soundSystem`, `SoundSystem.sources`, `BiomeAccess.seed`, `Source.pause`·`resume`)은 7개 버전 모두 같은 이름(jar 로 확인) → 믹스인은 분기 없음
 - `HudRenderCallback`은 1.21.11 까지 있어(deprecated) 그대로 씀. 플레이어 좌표는 `getX()/getY()/getZ()`(`Entity.getPos()` 는 1.21.9+ 에 없음)
-- 검증 상태(2026-12-05): 7개 노드 빌드 성공, 7개 모두 개발 클라이언트로 타이틀 화면까지 시작 확인(믹스인·초기화). **인게임 동작(월드 입장·GUI 조작·경계선·재생)과 배포 jar 를 실제 런처에서 돌리는 것은 1.21.4 외 미확인** — 특히 1.21.6+ 팩 드롭다운과 툴팁 앞뒤 순서, 1.21.10+ 경계선이 보이는지·선 굵기(`LINE_WIDTH` 2.5), 구간 jar 가 범위 끝 버전(1.21, 1.21.2, 1.21.6·7, 1.21.9)에서 도는지
+- 검증 상태(2026-12-05): 7개 노드 빌드 성공. 7개 모두 `tryClient`(배포 jar + Fabric API 만, 실제 난독화 게임)로 사용자가 싱글 월드에서 직접 돌림 — 지팡이 pos1·pos2, `/zm create`, 유튜브 링크 추가, 재생 시작까지 로그에 오류 없음, 화면 쪽(경계선·GUI·미니 플레이어)은 사용자가 문제를 말하지 않음(항목별로 확인받은 것은 아님). **아직 안 한 것**: 구간 jar 를 범위의 다른 버전(1.21, 1.21.2, 1.21.6·7, 1.21.9)에서 돌리기, 실제 런처·멀티 서버에서 돌리기
 
 ## 확정된 결정사항
 
